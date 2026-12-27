@@ -1,0 +1,35 @@
+name: Auto Update JPJ Plates
+
+on:
+  schedule:
+    - cron: '0 * * * *'   # 每小时整点自动运行一次
+  workflow_dispatch:       # 允许你在网页上手动点按钮立刻运行
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests pandas openpyxl lxml
+
+      - name: Run tracker update
+        run: python3 update_tracker.py
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dashboard.html tracker.xlsx || true
+          git commit -m "Auto update JPJ plates" || echo "No changes to commit"
+          git push
