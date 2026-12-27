@@ -1,4 +1,4 @@
-import os,json,re,logging
+from io import StringIO import os,json,re,logging
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import requests,pandas as pd
@@ -13,7 +13,7 @@ logging.basicConfig(filename=LOG,level=logging.INFO,format="%(asctime)s %(leveln
 
 def fetch():
     r=requests.get(URL,headers={"User-Agent":"Mozilla/5.0"},timeout=30); r.raise_for_status()
-    tables=pd.read_html(r.text)
+    tables=pd.read_html(StringIO(r.text))
     for t in tables:
         flat=" ".join(str(v) for v in t.astype(str).values.flatten()).lower()
         if "johor" in flat and "selangor" in flat and ("kedah" in flat or "kuala lumpur" in flat):
